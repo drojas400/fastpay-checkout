@@ -25,3 +25,20 @@ export const delivery = {
   city: 'Bogotá',
   region: 'Cundinamarca',
 };
+
+export const transaction = {
+  id: 'tx-1',
+  reference: 'FP-ABC-123',
+  status: 'PENDING' as const,
+  statusMessage: null,
+  productId: 'p1',
+  customerId: 'c1',
+  deliveryId: 'd1',
+  quantity: 1,
+  unitPriceInCents: 38990000,
+  amounts: { productInCents: 38990000, baseFeeInCents: 300000, deliveryFeeInCents: 1000000, totalInCents: 40290000 },
+  currency: 'COP',
+  providerTransactionId: 'g-1',
+  createdAt: '2026-11-28T18:00:00.000Z',
+  finalizedAt: null,
+};

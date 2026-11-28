@@ -7,6 +7,8 @@ import {
 import { OutOfStock } from './transaction.errors';
 
 export interface NewTransaction {
+  /** Client generated key: the same key never creates (or charges) twice. */
+  readonly idempotencyKey: string;
   readonly reference: string;
   readonly productId: string;
   readonly quantity: number;
@@ -50,6 +52,8 @@ export interface TransactionRepository {
   ): Promise<Transaction>;
 
   findById(id: string): Promise<Transaction | null>;
+
+  findByIdempotencyKey(key: string): Promise<Transaction | null>;
 }
 
 export const TRANSACTION_REPOSITORY = Symbol('TRANSACTION_REPOSITORY');

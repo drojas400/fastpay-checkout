@@ -27,7 +27,13 @@
     "PAYMENT_GATEWAY_UNAVAILABLE": "El servicio de pagos no está disponible. Intenta en unos minutos.",
     "CARD_REJECTED": "La pasarela rechazó los datos de la tarjeta. Revísalos e intenta de nuevo.",
     "CARD_ENCRYPTION_FAILED": "No pudimos proteger tu tarjeta en este navegador. Intenta con otro navegador.",
-    "CARD_INVALID": "Revisa los datos de la tarjeta."
+    "CARD_INVALID": "Revisa los datos de la tarjeta.",
+    "OUT_OF_STOCK": "Ya no hay unidades suficientes de este producto.",
+    "INVALID_QUANTITY": "La cantidad seleccionada no es válida.",
+    "VALIDATION_ERROR": "Revisa los datos ingresados.",
+    "CONTRACTS_CHANGED": "Los términos de la pasarela cambiaron. Léelos y acéptalos de nuevo.",
+    "TRANSACTION_NOT_FOUND": "No encontramos tu pedido.",
+    "PAYMENT_NOT_RECEIVED": "Tu pago anterior no alcanzó a procesarse y no se hizo ningún cobro. Ingresa la tarjeta de nuevo."
   },
   "checkout": {
     "title": "Pagar con tarjeta de crédito",
@@ -116,5 +122,29 @@
     "pay": "Pagar {{amount}}",
     "processing": "Procesando pago…",
     "edit": "Editar datos"
+  },
+  "result": {
+    "title": {
+      "APPROVED": "¡Pago aprobado!",
+      "DECLINED": "Pago rechazado",
+      "VOIDED": "Pago anulado",
+      "ERROR": "No pudimos completar el pago",
+      "PENDING": "Procesando tu pago…"
+    },
+    "message": {
+      "APPROVED": "Tu pedido fue confirmado y ya está asignado para entrega.",
+      "DECLINED": "El banco rechazó el pago. No se hizo ningún cobro; puedes intentar con otra tarjeta.",
+      "VOIDED": "El pago fue anulado. No se hizo ningún cobro.",
+      "ERROR": "Ocurrió un error con el medio de pago. No se hizo ningún cobro.",
+      "PENDING": "Estamos confirmando el pago con la pasarela. No cierres esta página."
+    },
+    "stillPending": "El pago sigue en proceso. Puedes volver más tarde: guardamos tu pedido.",
+    "reference": "Referencia",
+    "product": "Producto",
+    "detail": "Detalle",
+    "backToStore": "Volver a la tienda",
+    "redirecting_one": "Volviendo a la tienda en {{count}} segundo…",
+    "redirecting_other": "Volviendo a la tienda en {{count}} segundos…",
+    "notFound": "No encontramos tu pedido."
   }
 }

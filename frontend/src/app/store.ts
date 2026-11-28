@@ -18,9 +18,9 @@ export type RootState = ReturnType<typeof rootReducer>;
  * re-fetched so the stock shown is never stale.
  */
 export function selectPersistedState(state: RootState) {
-  const { step, productId, quantity, delivery } = state.checkout;
+  const { step, productId, quantity, delivery, transactionId, paymentKey } = state.checkout;
   // Card token, config and acceptance tokens are deliberately NOT persisted.
-  return { ui: state.ui, checkout: { step, productId, quantity, delivery } };
+  return { ui: state.ui, checkout: { step, productId, quantity, delivery, transactionId, paymentKey } };
 }
 
 type PersistedState = Partial<ReturnType<typeof selectPersistedState>>;
@@ -38,18 +38,33 @@ export function hydrate(persisted: unknown): Partial<RootState> {
     if (isText(saved?.delivery?.[key])) delivery[key] = saved.delivery[key];
   }
   const productId = isText(saved?.productId) ? saved.productId : null;
-  // After a refresh the card must be entered again (it is never stored), so a
+  const transactionId = isText(saved?.transactionId) ? saved.transactionId : null;
+  const paymentKey = isText(saved?.paymentKey) ? saved.paymentKey : null;
+  // A paid order resumes on its result screen (its status is fetched again).
+  // Otherwise the card must be entered again (it is never stored), so a
   // checkout that was on the summary resumes on the details form.
-  const step: CheckoutStep = !productId
-    ? 'product'
-    : saved?.step && RESUMABLE_STEPS.includes(saved.step)
-      ? saved.step
-      : 'details';
+  // A payment interrupted mid-request also resumes there, to look it up by key.
+  const step: CheckoutStep =
+    (saved?.step === 'result' && transactionId) || paymentKey
+      ? 'result'
+      : !productId
+        ? 'product'
+        : saved?.step && RESUMABLE_STEPS.includes(saved.step)
+          ? saved.step
+          : 'details';
   const quantity = Number.isInteger(saved?.quantity) && (saved?.quantity ?? 0) > 0 ? saved!.quantity! : 1;
 
   return {
     ui: { ...initialUiState, language: isLanguage(language) ? language : initialUiState.language },
-    checkout: { ...initialCheckoutState, step, productId, quantity, delivery },
+    checkout: {
+      ...initialCheckoutState,
+      step,
+      productId,
+      quantity,
+      delivery,
+      transactionId: step === 'result' ? transactionId : null,
+      paymentKey,
+    },
   };
 }
 

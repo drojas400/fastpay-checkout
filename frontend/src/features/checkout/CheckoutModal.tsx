@@ -35,7 +35,7 @@ export function CheckoutModal({ product }: { product: Product }) {
   const dispatch = useAppDispatch();
   const language = useAppSelector((state) => state.ui.language);
   const checkout = useAppSelector((state) => state.checkout);
-  const { quantity, delivery, config } = checkout;
+  const { quantity, delivery, config, payErrorCode } = checkout;
 
   // Card data lives ONLY in this component's memory: never in Redux or storage.
   const [card, setCard] = useState<CardInput>(emptyCard);
@@ -43,7 +43,8 @@ export function CheckoutModal({ product }: { product: Product }) {
   const [acceptedData, setAcceptedData] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [errorCode, setErrorCode] = useState<string | null>(null);
+  // Errors coming back from a payment attempt (e.g. contracts changed) show here too.
+  const [errorCode, setErrorCode] = useState<string | null>(payErrorCode ?? null);
   const firstFieldRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {

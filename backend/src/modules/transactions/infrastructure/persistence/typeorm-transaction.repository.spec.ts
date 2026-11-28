@@ -10,6 +10,7 @@ import { TypeOrmTransactionRepository } from './typeorm-transaction.repository';
 
 const row: TransactionOrmEntity = {
   id: 't1',
+  idempotencyKey: 'key-1',
   reference: 'FP-REF',
   productId: 'p1',
   customerId: 'c1',
@@ -30,6 +31,7 @@ const row: TransactionOrmEntity = {
 };
 
 const input: NewTransaction = {
+  idempotencyKey: 'key-1',
   reference: 'FP-REF',
   productId: 'p1',
   quantity: 2,
@@ -231,5 +233,50 @@ describe('TypeOrmTransactionRepository', () => {
     );
     manager.findOne.mockResolvedValueOnce(null);
     await expect(repository.findById('nope')).resolves.toBeNull();
+  });
+
+  it('finds a transaction by idempotency key, or null', async () => {
+    const { manager, repository } = buildManager();
+    manager.findOne.mockResolvedValueOnce(row);
+    await expect(repository.findByIdempotencyKey('key-1')).resolves.toEqual(
+      expect.objectContaining({ id: 't1', deliveryId: 'd1' }),
+    );
+    expect(manager.findOne).toHaveBeenCalledWith(TransactionOrmEntity, {
+      where: { idempotencyKey: 'key-1' },
+    });
+    manager.findOne.mockResolvedValueOnce(null);
+    await expect(repository.findByIdempotencyKey('nope')).resolves.toBeNull();
+  });
+
+  describe('createPending with a concurrent duplicate key', () => {
+    const conflict = Object.assign(new Error('duplicate'), {
+      driverError: {
+        code: '23505',
+        constraint: 'UQ_transactions_idempotency_key',
+      },
+    });
+
+    it("returns the winner's transaction when the same key raced", async () => {
+      const { manager, repository } = buildManager();
+      manager.save.mockRejectedValueOnce(conflict);
+      manager.findOne.mockResolvedValueOnce(row);
+      await expect(repository.createPending(input)).resolves.toEqual(
+        ok(expect.objectContaining({ id: 't1' })),
+      );
+    });
+
+    it('rethrows when the winner cannot be found', async () => {
+      const { manager, repository } = buildManager();
+      manager.save.mockRejectedValueOnce(conflict);
+      manager.findOne.mockResolvedValueOnce(null);
+      await expect(repository.createPending(input)).rejects.toBe(conflict);
+    });
+
+    it('rethrows any other database error', async () => {
+      const { manager, repository } = buildManager();
+      const other = Object.assign(new Error('boom'), { code: '23503' });
+      manager.save.mockRejectedValueOnce(other);
+      await expect(repository.createPending(input)).rejects.toBe(other);
+    });
   });
 });

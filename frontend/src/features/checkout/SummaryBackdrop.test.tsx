@@ -55,4 +55,11 @@ describe('SummaryBackdrop', () => {
     expect(screen.getByRole('button', { name: 'Editar datos' })).toBeDisabled();
     expect(screen.queryByTestId('card-brand')).not.toBeInTheDocument();
   });
+
+  it('shows the payment error returned by the API', () => {
+    renderWithProviders(<SummaryBackdrop product={drill} config={config} card={tokenizedCard} onPay={jest.fn()} />, {
+      preloadedState: { checkout: { ...state().checkout, payErrorCode: 'OUT_OF_STOCK' } },
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('Ya no hay unidades suficientes');
+  });
 });

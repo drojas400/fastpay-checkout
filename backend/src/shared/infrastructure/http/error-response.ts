@@ -44,6 +44,15 @@ export function invalidIdException(): BadRequestException {
   return new BadRequestException(body);
 }
 
+export function invalidIdempotencyKeyException(): BadRequestException {
+  const body: ErrorBody = {
+    statusCode: HttpStatus.BAD_REQUEST,
+    code: 'INVALID_IDEMPOTENCY_KEY',
+    message: 'The Idempotency-Key must be a UUID',
+  };
+  return new BadRequestException(body);
+}
+
 const flattenValidationErrors = (
   errors: ValidationError[],
   parent = '',
