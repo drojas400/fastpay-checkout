@@ -5,7 +5,8 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  /* 1 column on phones, 2 on tablets, up to 4 on desktop (4 products = 1 row) */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   gap: var(--space-4);
 }
 

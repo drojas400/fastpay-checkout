@@ -76,6 +76,7 @@ describe('CheckoutModal', () => {
     expect(screen.getByText('Ingresa tu correo.')).toBeInTheDocument();
     expect(screen.getByText('Debes aceptar ambas autorizaciones para continuar.')).toBeInTheDocument();
     expect(screen.getByLabelText('Número de la tarjeta')).toHaveAttribute('aria-invalid', 'true');
+    await waitFor(() => expect(screen.getByLabelText('Número de la tarjeta')).toHaveFocus());
     expect(tokenize).not.toHaveBeenCalled();
   });
 
