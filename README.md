@@ -77,7 +77,26 @@ _pending_ — Swagger UI is served at `/api/docs`. Public URL will be added afte
 
 ## Data model
 
-_pending_
+PostgreSQL schema, created by versioned TypeORM migrations
+(`backend/src/shared/infrastructure/persistence/migrations`). Amounts are integers in cents.
+
+### products
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | uuid PK | `gen_random_uuid()` |
+| name_es / name_en | varchar(120) | Bilingual name |
+| description_es / description_en | text | Bilingual description |
+| price_in_cents | integer | `CHECK > 0` |
+| currency | char(3) | `COP` |
+| stock | integer | `CHECK >= 0` — the database itself prevents negative stock |
+| image_key | varchar(80) | Optimized WebP set served by the frontend CDN (`<key>-400.webp`, `<key>-800.webp`) |
+| position | smallint | Catalog order |
+| created_at | timestamptz | |
+
+The catalog is seeded by a migration with 4 tools (no endpoint creates products).
+
+_pending_ — customers, transactions and deliveries.
 
 ## Tests and coverage
 
@@ -98,6 +117,10 @@ _pending_ — coverage results will be added here.
 ## Deployment
 
 _pending_
+
+## Credits
+
+Product images were generated with AI for this project (no brands or trademarks) and optimized to WebP at 400 px and 800 px.
 
 ## License
 

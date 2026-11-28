@@ -10,7 +10,8 @@ export const buildTypeOrmOptions = (
   // Schema changes go through versioned migrations, never auto-sync.
   synchronize: false,
   migrationsRun: true,
-  migrations: [__dirname + '/../persistence/migrations/*.{ts,js}'],
+  // Only compiled .js files: the build also emits .d.ts files that must not be loaded.
+  migrations: [__dirname + '/../persistence/migrations/*.js'],
   logging:
     config.get<string>('NODE_ENV') === 'development'
       ? ['error', 'warn']

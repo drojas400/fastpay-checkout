@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HealthModule } from './modules/health/health.module';
+import { ProductsModule } from './modules/products/products.module';
 import { buildTypeOrmOptions } from './shared/infrastructure/config/database.config';
 import { validateEnv } from './shared/infrastructure/config/env.validation';
 
@@ -17,6 +18,7 @@ import { validateEnv } from './shared/infrastructure/config/env.validation';
     // Basic abuse protection: 60 requests per minute per IP.
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
     HealthModule,
+    ProductsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
