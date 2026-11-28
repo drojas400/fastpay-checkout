@@ -4,8 +4,11 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CheckoutModule } from './modules/checkout/checkout.module';
+import { CustomersModule } from './modules/customers/customers.module';
+import { DeliveriesModule } from './modules/deliveries/deliveries.module';
 import { HealthModule } from './modules/health/health.module';
 import { ProductsModule } from './modules/products/products.module';
+import { TransactionsModule } from './modules/transactions/transactions.module';
 import { buildTypeOrmOptions } from './shared/infrastructure/config/database.config';
 import { validateEnv } from './shared/infrastructure/config/env.validation';
 
@@ -21,6 +24,9 @@ import { validateEnv } from './shared/infrastructure/config/env.validation';
     HealthModule,
     ProductsModule,
     CheckoutModule,
+    TransactionsModule,
+    CustomersModule,
+    DeliveriesModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

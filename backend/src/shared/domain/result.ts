@@ -28,17 +28,20 @@ export const mapErr = <T, E, F>(
   fn: (error: E) => F,
 ): Result<T, F> => (result.ok ? result : err(fn(result.error)));
 
-/** Chains a step that can itself fail (a.k.a. bind / flatMap). */
-export const bind = <T, U, E>(
+/**
+ * Chains a step that can itself fail (a.k.a. bind / flatMap). The error
+ * type widens as steps are added: Result<U, E | F>.
+ */
+export const bind = <T, U, E, F>(
   result: Result<T, E>,
-  fn: (value: T) => Result<U, E>,
-): Result<U, E> => (result.ok ? fn(result.value) : result);
+  fn: (value: T) => Result<U, F>,
+): Result<U, E | F> => (result.ok ? fn(result.value) : result);
 
 /** Async version of bind, for steps that hit I/O (DB, payment gateway). */
-export const bindAsync = async <T, U, E>(
+export const bindAsync = async <T, U, E, F>(
   result: Result<T, E> | Promise<Result<T, E>>,
-  fn: (value: T) => Promise<Result<U, E>>,
-): Promise<Result<U, E>> => {
+  fn: (value: T) => Promise<Result<U, F>>,
+): Promise<Result<U, E | F>> => {
   const resolved = await result;
   return resolved.ok ? fn(resolved.value) : resolved;
 };
