@@ -17,11 +17,104 @@
     "payWithCard": "Pagar con tarjeta de crédito"
   },
   "actions": {
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "close": "Cerrar"
   },
   "errors": {
     "generic": "Algo salió mal. Intenta de nuevo.",
     "NETWORK_ERROR": "No pudimos conectarnos con la tienda. Revisa tu conexión.",
-    "PRODUCT_NOT_FOUND": "El producto ya no está disponible."
+    "PRODUCT_NOT_FOUND": "El producto ya no está disponible.",
+    "PAYMENT_GATEWAY_UNAVAILABLE": "El servicio de pagos no está disponible. Intenta en unos minutos.",
+    "CARD_REJECTED": "La pasarela rechazó los datos de la tarjeta. Revísalos e intenta de nuevo.",
+    "CARD_ENCRYPTION_FAILED": "No pudimos proteger tu tarjeta en este navegador. Intenta con otro navegador.",
+    "CARD_INVALID": "Revisa los datos de la tarjeta."
+  },
+  "checkout": {
+    "title": "Pagar con tarjeta de crédito",
+    "productSection": "Producto",
+    "quantity": "Cantidad",
+    "decrease": "Quitar una unidad",
+    "increase": "Agregar una unidad",
+    "notEnoughStock_one": "Solo queda {{count}} unidad disponible.",
+    "notEnoughStock_other": "Solo quedan {{count}} unidades disponibles.",
+    "cardSection": "Datos de la tarjeta",
+    "deliverySection": "Datos de entrega",
+    "consentsSection": "Autorizaciones",
+    "card": {
+      "number": "Número de la tarjeta",
+      "holder": "Nombre en la tarjeta",
+      "expiry": "Vence (MM/AA)",
+      "cvc": "CVC"
+    },
+    "delivery": {
+      "fullName": "Nombre completo",
+      "email": "Correo electrónico",
+      "phone": "Celular",
+      "address": "Dirección",
+      "city": "Ciudad",
+      "region": "Departamento"
+    },
+    "acceptTerms": "Acepto haber leído el",
+    "termsLink": "reglamento y los términos de uso",
+    "acceptData": "Autorizo el",
+    "dataLink": "tratamiento de mis datos personales",
+    "continue": "Continuar",
+    "securing": "Protegiendo tu tarjeta…",
+    "secureNote": "Tu tarjeta se cifra en tu dispositivo y no se guarda en nuestros servidores.",
+    "chargedInCop": "Se cobra en COP",
+    "usdRateSource": "TRM oficial: {{rate}} COP por USD ({{date}})",
+    "errors": {
+      "number": {
+        "required": "Ingresa el número de la tarjeta.",
+        "invalid": "El número de tarjeta no es válido."
+      },
+      "holder": {
+        "required": "Ingresa el nombre como aparece en la tarjeta.",
+        "invalid": "Usa solo letras (mínimo 5)."
+      },
+      "expiry": {
+        "required": "Ingresa la fecha de vencimiento.",
+        "invalid": "Usa el formato MM/AA.",
+        "expired": "La tarjeta está vencida."
+      },
+      "cvc": {
+        "required": "Ingresa el CVC.",
+        "invalid": "El CVC tiene 3 o 4 dígitos."
+      },
+      "fullName": {
+        "required": "Ingresa tu nombre.",
+        "invalid": "Ingresa tu nombre completo."
+      },
+      "email": {
+        "required": "Ingresa tu correo.",
+        "invalid": "El correo no es válido."
+      },
+      "phone": {
+        "required": "Ingresa tu celular.",
+        "invalid": "Ingresa un número colombiano de 10 dígitos."
+      },
+      "address": {
+        "required": "Ingresa la dirección.",
+        "invalid": "La dirección es muy corta."
+      },
+      "city": {
+        "required": "Ingresa la ciudad."
+      },
+      "region": {
+        "required": "Ingresa el departamento."
+      },
+      "consents": "Debes aceptar ambas autorizaciones para continuar."
+    }
+  },
+  "summary": {
+    "title": "Resumen del pago",
+    "baseFee": "Tarifa base",
+    "deliveryFee": "Envío",
+    "total": "Total",
+    "paymentMethod": "Medio de pago",
+    "shipTo": "Enviar a",
+    "pay": "Pagar {{amount}}",
+    "processing": "Procesando pago…",
+    "edit": "Editar datos"
   }
 }

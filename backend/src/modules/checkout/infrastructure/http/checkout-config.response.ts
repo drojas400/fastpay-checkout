@@ -26,13 +26,25 @@ class ExchangeRateResponse {
   @ApiProperty() source!: string;
 }
 
+class PaymentClientResponse {
+  @ApiProperty({
+    description:
+      'Payment provider API used by the browser to tokenize the card',
+  })
+  apiUrl!: string;
+  @ApiProperty({ description: 'Public key of the merchant' })
+  publicKey!: string;
+  @ApiProperty({
+    description: 'RSA public key (PEM) to encrypt the card as JWE',
+  })
+  cardEncryptionKey!: string;
+}
+
 export class CheckoutConfigResponse {
   @ApiProperty({ type: FeesResponse }) fees!: FeesResponse;
   @ApiProperty({ type: AcceptanceResponse }) acceptance!: AcceptanceResponse;
-  @ApiProperty({
-    description: 'Public key used by the browser to tokenize the card',
-  })
-  paymentPublicKey!: string;
+  @ApiProperty({ type: PaymentClientResponse })
+  payment!: PaymentClientResponse;
   @ApiPropertyOptional({
     type: ExchangeRateResponse,
     nullable: true,
@@ -49,7 +61,7 @@ export class CheckoutConfigResponse {
           ...config.acceptance.personalDataAuthorization,
         },
       },
-      paymentPublicKey: config.paymentPublicKey,
+      payment: { ...config.payment },
       exchangeRate: config.exchangeRate ? { ...config.exchangeRate } : null,
     };
   }

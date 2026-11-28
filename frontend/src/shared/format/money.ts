@@ -18,3 +18,14 @@ export function formatMoney(amountInCents: number, language: Language, currency 
   }).format(amountInCents / 100);
   return `${amount} ${currency}`;
 }
+
+/** USD reference amount, e.g. "US$111.45". */
+export function formatUsd(amount: number, language: Language): string {
+  return `US${new Intl.NumberFormat(LOCALES[language], {
+    style: 'currency',
+    currency: 'USD',
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount)}`;
+}
