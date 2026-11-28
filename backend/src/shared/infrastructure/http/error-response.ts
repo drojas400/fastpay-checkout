@@ -17,6 +17,7 @@ export interface ErrorBody {
 
 const STATUS_BY_CODE: Record<string, HttpStatus> = {
   PRODUCT_NOT_FOUND: HttpStatus.NOT_FOUND,
+  PAYMENT_GATEWAY_UNAVAILABLE: HttpStatus.SERVICE_UNAVAILABLE,
 };
 
 export function domainErrorToHttp(error: DomainError): HttpException {

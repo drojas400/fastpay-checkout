@@ -48,6 +48,11 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   PAYMENT_EVENTS_SECRET!: string;
 
+  /** Official TRM source (datos.gov.co). Optional, has a sensible default. */
+  @IsUrl({ require_tld: false })
+  @IsOptional()
+  TRM_API_URL?: string;
+
   @Type(() => Number)
   @IsInt()
   @Min(0)
