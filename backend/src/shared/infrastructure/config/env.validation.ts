@@ -24,6 +24,13 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   DATABASE_URL!: string;
 
+  /** Number of reverse proxies in front of the API (CloudFront + Nginx = 2). */
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  TRUST_PROXY_HOPS?: number;
+
   /** Comma separated list of allowed browser origins. */
   @IsString()
   @IsOptional()

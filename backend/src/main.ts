@@ -8,8 +8,9 @@ import { buildValidationPipe } from './shared/infrastructure/http/error-response
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // Behind Nginx: trust the proxy so the real client IP is used.
-  app.set('trust proxy', 1);
+  // Behind proxies (CloudFront -> Nginx in production): trust that many hops so
+  // req.ip is the real client IP (used for rate limiting and fraud traces).
+  app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 1));
   app.use(helmet());
   app.enableCors({
     origin: (process.env.CORS_ORIGINS ?? '').split(',').filter(Boolean),
