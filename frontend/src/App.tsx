@@ -1,6 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import styles from './App.module.css';
+import { ProductsPage } from './features/products/ProductsPage';
+import type { Product } from './features/products/types';
 import { LanguageSwitcher } from './shared/components/LanguageSwitcher';
+
+// Wired to the checkout flow (card + delivery modal) in the next feature.
+const startCheckout = (_product: Product) => undefined;
 
 export default function App() {
   const { t } = useTranslation();
@@ -14,7 +19,7 @@ export default function App() {
         <LanguageSwitcher />
       </header>
       <main className={styles.main}>
-        <p>{t('home.comingSoon')}</p>
+        <ProductsPage onPay={startCheckout} />
       </main>
     </div>
   );

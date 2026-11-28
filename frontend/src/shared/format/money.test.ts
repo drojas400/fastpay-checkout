@@ -1,13 +1,13 @@
 import { formatMoney } from './money';
 
+const normalize = (value: string) => value.replace(/\s/g, ' '); // Intl may use non-breaking spaces
+
 describe('formatMoney', () => {
-  it('formats COP cents for Spanish (Colombia)', () => {
-    const value = formatMoney(15000000, 'es');
-    expect(value).toContain('150.000');
-    expect(value).toContain('$');
+  it('formats COP for Spanish (Colombia) with the currency code', () => {
+    expect(normalize(formatMoney(38990000, 'es'))).toBe('$ 389.900 COP');
   });
 
-  it('formats COP cents for English', () => {
-    expect(formatMoney(15000000, 'en')).toContain('150,000');
+  it('formats the same COP amount for English, without converting it', () => {
+    expect(normalize(formatMoney(38990000, 'en'))).toBe('$389,900 COP');
   });
 });

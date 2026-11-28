@@ -1,12 +1,16 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
+import productsReducer from '../features/products/productsSlice';
 import uiReducer, { initialUiState, isLanguage } from '../features/ui/uiSlice';
 import { loadState, saveState } from '../shared/persistence/storage';
 
-const rootReducer = combineReducers({ ui: uiReducer });
+const rootReducer = combineReducers({ ui: uiReducer, products: productsReducer });
 
 export type RootState = ReturnType<typeof rootReducer>;
 
-/** Only the slices listed here survive a page refresh. */
+/**
+ * Only the slices listed here survive a page refresh. Products are always
+ * re-fetched so the stock shown is never stale.
+ */
 export function selectPersistedState(state: RootState): Partial<RootState> {
   return { ui: state.ui };
 }

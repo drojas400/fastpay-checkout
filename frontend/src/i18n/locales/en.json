@@ -1,14 +1,27 @@
 {
   "app": {
     "name": "FastPay",
-    "tagline": "Fast and secure checkout"
+    "tagline": "Tools in one click"
   },
   "language": {
     "label": "Language",
     "es": "Español",
     "en": "English"
   },
-  "home": {
-    "comingSoon": "Our store is getting ready."
+  "products": {
+    "title": "Tools",
+    "loading": "Loading products",
+    "stock_one": "{{count}} available",
+    "stock_other": "{{count}} available",
+    "soldOut": "Sold out",
+    "payWithCard": "Pay with credit card"
+  },
+  "actions": {
+    "retry": "Retry"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "NETWORK_ERROR": "We couldn't reach the store. Check your connection.",
+    "PRODUCT_NOT_FOUND": "This product is no longer available."
   }
 }
