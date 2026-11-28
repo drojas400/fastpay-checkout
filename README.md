@@ -219,6 +219,11 @@ delivery assigned), declined card (stock released, delivery cancelled), quantity
 above stock (`409`), and a page reload in the middle of a payment (the result is
 recovered and the card is charged once).
 
+Responsive and cross-browser checks: iPhone SE (375 × 667, one column, no
+horizontal overflow), tablet (768 × 1024, two columns) and desktop (1280 × 800,
+four columns); full purchase flow verified on Chrome, Safari and Firefox
+(Blink, WebKit and Gecko engines).
+
 ## Running locally
 
 Requirements: Node.js 22+, Docker.

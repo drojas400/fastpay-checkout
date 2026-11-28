@@ -79,7 +79,13 @@ export function CheckoutModal({ product }: { product: Product }) {
       !acceptedTerms ||
       !acceptedData ||
       quantity > maxQuantity;
-    if (invalid) return;
+    if (invalid) {
+      // Take the customer to the first problem (the form may be scrolled down).
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>('[role="dialog"] [aria-invalid="true"]')?.focus(),
+      );
+      return;
+    }
 
     setSubmitting(true);
     let current = config;
