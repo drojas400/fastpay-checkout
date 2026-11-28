@@ -72,6 +72,13 @@
   font-weight: 800;
 }
 
+.usd {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
 .stock {
   font-size: 0.8rem;
   color: var(--color-text-muted);

@@ -107,3 +107,78 @@ describe('HttpPaymentGateway.getAcceptanceTokens', () => {
     );
   });
 });
+
+describe('HttpPaymentGateway.getCardEncryptionKey', () => {
+  const pem = '-----BEGIN PUBLIC KEY----- MIIB -----END PUBLIC KEY-----';
+
+  it('fetches the key with the public key as bearer and caches it', async () => {
+    let now = 0;
+    const fetchFn = jest
+      .fn()
+      .mockResolvedValue(response(200, { data: { publicKey: pem } }));
+    const gateway = new HttpPaymentGateway(config, fetchFn, () => now);
+
+    await expect(gateway.getCardEncryptionKey()).resolves.toEqual(ok(pem));
+    expect(fetchFn).toHaveBeenCalledWith(
+      'https://gateway.test/v1/tokens/keys/tokenization',
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer pub_test_1',
+        }) as unknown,
+      }),
+    );
+    now = 5 * 60 * 60 * 1000;
+    await gateway.getCardEncryptionKey();
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    now = 7 * 60 * 60 * 1000;
+    await gateway.getCardEncryptionKey();
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it('fails on network errors', async () => {
+    const gateway = new HttpPaymentGateway(
+      config,
+      jest.fn().mockRejectedValue(new Error('x')),
+    );
+    await expect(gateway.getCardEncryptionKey()).resolves.toEqual(
+      err(paymentGatewayUnavailable('network error')),
+    );
+  });
+
+  it('fails on HTTP errors', async () => {
+    const gateway = new HttpPaymentGateway(
+      config,
+      jest.fn().mockResolvedValue(response(401, {})),
+    );
+    await expect(gateway.getCardEncryptionKey()).resolves.toEqual(
+      err(paymentGatewayUnavailable('HTTP 401')),
+    );
+  });
+
+  it.each([
+    ['no key', { data: {} }],
+    ['a non PEM value', { data: { publicKey: 'abc' } }],
+  ])('rejects a response with %s', async (_case, body) => {
+    const gateway = new HttpPaymentGateway(
+      config,
+      jest.fn().mockResolvedValue(response(200, body)),
+    );
+    await expect(gateway.getCardEncryptionKey()).resolves.toEqual(
+      err(paymentGatewayUnavailable('invalid card encryption key')),
+    );
+  });
+
+  it('rejects a body that is not JSON', async () => {
+    const gateway = new HttpPaymentGateway(
+      config,
+      jest.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: () => Promise.reject(new Error('x')),
+      }),
+    );
+    await expect(gateway.getCardEncryptionKey()).resolves.toEqual(
+      err(paymentGatewayUnavailable('invalid card encryption key')),
+    );
+  });
+});

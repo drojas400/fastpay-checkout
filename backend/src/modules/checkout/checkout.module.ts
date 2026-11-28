@@ -23,6 +23,7 @@ import { CheckoutController } from './infrastructure/http/checkout.controller';
           ),
           currency: 'COP',
         },
+        paymentApiUrl: config.getOrThrow<string>('PAYMENT_API_URL'),
         paymentPublicKey: config.getOrThrow<string>('PAYMENT_PUBLIC_KEY'),
       }),
     },

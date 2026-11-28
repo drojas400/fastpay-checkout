@@ -17,11 +17,104 @@
     "payWithCard": "Pay with credit card"
   },
   "actions": {
-    "retry": "Retry"
+    "retry": "Retry",
+    "close": "Close"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "NETWORK_ERROR": "We couldn't reach the store. Check your connection.",
-    "PRODUCT_NOT_FOUND": "This product is no longer available."
+    "PRODUCT_NOT_FOUND": "This product is no longer available.",
+    "PAYMENT_GATEWAY_UNAVAILABLE": "The payment service is unavailable. Please try again in a few minutes.",
+    "CARD_REJECTED": "The gateway rejected the card details. Check them and try again.",
+    "CARD_ENCRYPTION_FAILED": "We couldn't secure your card in this browser. Please try another browser.",
+    "CARD_INVALID": "Check the card details."
+  },
+  "checkout": {
+    "title": "Pay with credit card",
+    "productSection": "Product",
+    "quantity": "Quantity",
+    "decrease": "Remove one unit",
+    "increase": "Add one unit",
+    "notEnoughStock_one": "Only {{count}} unit left.",
+    "notEnoughStock_other": "Only {{count}} units left.",
+    "cardSection": "Card details",
+    "deliverySection": "Delivery details",
+    "consentsSection": "Authorizations",
+    "card": {
+      "number": "Card number",
+      "holder": "Name on card",
+      "expiry": "Expires (MM/YY)",
+      "cvc": "CVC"
+    },
+    "delivery": {
+      "fullName": "Full name",
+      "email": "Email",
+      "phone": "Mobile phone",
+      "address": "Address",
+      "city": "City",
+      "region": "State / Department"
+    },
+    "acceptTerms": "I have read and accept the",
+    "termsLink": "user regulations and terms of use",
+    "acceptData": "I authorize the",
+    "dataLink": "processing of my personal data",
+    "continue": "Continue",
+    "securing": "Securing your card…",
+    "secureNote": "Your card is encrypted on your device and never stored on our servers.",
+    "chargedInCop": "Charged in COP",
+    "usdRateSource": "Official rate: {{rate}} COP per USD ({{date}})",
+    "errors": {
+      "number": {
+        "required": "Enter the card number.",
+        "invalid": "The card number is not valid."
+      },
+      "holder": {
+        "required": "Enter the name as shown on the card.",
+        "invalid": "Use letters only (at least 5)."
+      },
+      "expiry": {
+        "required": "Enter the expiry date.",
+        "invalid": "Use the MM/YY format.",
+        "expired": "The card has expired."
+      },
+      "cvc": {
+        "required": "Enter the CVC.",
+        "invalid": "The CVC has 3 or 4 digits."
+      },
+      "fullName": {
+        "required": "Enter your name.",
+        "invalid": "Enter your full name."
+      },
+      "email": {
+        "required": "Enter your email.",
+        "invalid": "The email is not valid."
+      },
+      "phone": {
+        "required": "Enter your phone.",
+        "invalid": "Enter a 10-digit Colombian number."
+      },
+      "address": {
+        "required": "Enter the address.",
+        "invalid": "The address is too short."
+      },
+      "city": {
+        "required": "Enter the city."
+      },
+      "region": {
+        "required": "Enter the state or department."
+      },
+      "consents": "You must accept both authorizations to continue."
+    }
+  },
+  "summary": {
+    "title": "Payment summary",
+    "baseFee": "Base fee",
+    "deliveryFee": "Delivery",
+    "total": "Total",
+    "paymentMethod": "Payment method",
+    "shipTo": "Ship to",
+    "pay": "Pay {{amount}}",
+    "processing": "Processing payment…",
+    "edit": "Edit details"
   }
 }

@@ -13,7 +13,11 @@ const config = {
     endUserPolicy: { token: 't1', url: 'https://x/1.pdf' },
     personalDataAuthorization: { token: 't2', url: 'https://x/2.pdf' },
   },
-  paymentPublicKey: 'pub_test',
+  payment: {
+    apiUrl: 'https://g.test/v1',
+    publicKey: 'pub_test',
+    cardEncryptionKey: 'pem',
+  },
   exchangeRate: null,
 };
 

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { map, Result } from '../../../shared/domain/result';
+import { bind, map, Result } from '../../../shared/domain/result';
 import {
   PAYMENT_GATEWAY,
   type PaymentGateway,
@@ -25,19 +25,27 @@ export class GetCheckoutConfigUseCase {
   ) {}
 
   /**
-   * Acceptance tokens are mandatory (no payment without them); the exchange
+   * Acceptance tokens and the card encryption key are mandatory (no payment
+   * without them); the exchange
    * rate is a nice-to-have, so its failure degrades to `null` instead of failing.
    */
   async execute(): Promise<Result<CheckoutConfig, PaymentGatewayUnavailable>> {
-    const [acceptance, rate] = await Promise.all([
+    const [acceptance, encryptionKey, rate] = await Promise.all([
       this.gateway.getAcceptanceTokens(),
+      this.gateway.getCardEncryptionKey(),
       this.rates.getUsdRate(),
     ]);
-    return map(acceptance, (tokens) => ({
-      fees: this.settings.fees,
-      acceptance: tokens,
-      paymentPublicKey: this.settings.paymentPublicKey,
-      exchangeRate: rate.ok ? rate.value : null,
-    }));
+    return bind(acceptance, (tokens) =>
+      map(encryptionKey, (cardEncryptionKey) => ({
+        fees: this.settings.fees,
+        acceptance: tokens,
+        payment: {
+          apiUrl: this.settings.paymentApiUrl,
+          publicKey: this.settings.paymentPublicKey,
+          cardEncryptionKey,
+        },
+        exchangeRate: rate.ok ? rate.value : null,
+      })),
+    );
   }
 }

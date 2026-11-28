@@ -27,6 +27,12 @@ export interface PaymentGateway {
   getAcceptanceTokens(): Promise<
     Result<AcceptanceTokens, PaymentGatewayUnavailable>
   >;
+  /**
+   * RSA public key (PEM) the browser uses to encrypt card data (JWE) before
+   * tokenizing it. The provider blocks this endpoint for browsers (CORS), so
+   * the backend relays it.
+   */
+  getCardEncryptionKey(): Promise<Result<string, PaymentGatewayUnavailable>>;
 }
 
 export const PAYMENT_GATEWAY = Symbol('PAYMENT_GATEWAY');

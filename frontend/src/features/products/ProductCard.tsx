@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../../app/hooks';
 import { formatMoney } from '../../shared/format/money';
+import { UsdReference } from '../checkout/UsdReference';
 import styles from './ProductCard.module.css';
 import type { Product } from './types';
 
@@ -44,7 +45,10 @@ export function ProductCard({ product, priority = false, onPay }: Props) {
         <p className={styles.description}>{product.description[language]}</p>
 
         <div className={styles.meta}>
-          <span className={styles.price}>{formatMoney(product.priceInCents, language, product.currency)}</span>
+          <span className={styles.price}>
+            {formatMoney(product.priceInCents, language, product.currency)}
+            <UsdReference amountInCents={product.priceInCents} className={styles.usd} />
+          </span>
           <span className={lowStock ? `${styles.stock} ${styles.stockLow}` : styles.stock}>
             {soldOut ? t('products.soldOut') : t('products.stock', { count: product.stock })}
           </span>
