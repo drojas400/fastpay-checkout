@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Builds and reports
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+
+# Environment (secrets never committed)
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

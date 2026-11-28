@@ -1,0 +1,22 @@
+# Local development database.
+# Usage: docker compose up -d
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: fastpay-postgres
+    environment:
+      POSTGRES_USER: fastpay
+      POSTGRES_PASSWORD: fastpay
+      POSTGRES_DB: fastpay
+    ports:
+      - '5432:5432'
+    volumes:
+      - fastpay-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U fastpay -d fastpay']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  fastpay-pgdata:
