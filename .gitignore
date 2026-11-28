@@ -11,6 +11,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.*.example
 *.local
 
 # Logs
@@ -23,3 +24,6 @@ npm-debug.log*
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Deployment state (AWS resource ids)
+deploy/aws/.state

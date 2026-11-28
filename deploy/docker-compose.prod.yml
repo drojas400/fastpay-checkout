@@ -1,0 +1,50 @@
+# Production stack on the Hetzner server: API + PostgreSQL.
+# The API listens only on 127.0.0.1 (Nginx terminates HTTPS in front of it)
+# and PostgreSQL is not published at all: only the API can reach it.
+#
+# Usage (from ~/apps/fastpay on the server):
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production up -d --build
+name: fastpay
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fastpay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: fastpay
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U fastpay -d fastpay']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+  api:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: postgres://fastpay:${POSTGRES_PASSWORD}@db:5432/fastpay
+    ports:
+      - '127.0.0.1:${API_HOST_PORT:-3101}:3001'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3001/api/v1/health || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+
+volumes:
+  pgdata:
+
+networks:
+  internal:
