@@ -1,0 +1,14 @@
+{
+  "app": {
+    "name": "FastPay",
+    "tagline": "Fast and secure checkout"
+  },
+  "language": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English"
+  },
+  "home": {
+    "comingSoon": "Our store is getting ready."
+  }
+}
