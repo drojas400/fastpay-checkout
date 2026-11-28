@@ -32,7 +32,20 @@ export class GetTransactionUseCase {
   ) {}
 
   async execute(id: string): Promise<Result<Transaction, TransactionNotFound>> {
-    const transaction = await this.transactions.findById(id);
+    return this.sync(await this.transactions.findById(id), id);
+  }
+
+  /** Lookup used to recover a payment interrupted by a page reload. */
+  async executeByIdempotencyKey(
+    key: string,
+  ): Promise<Result<Transaction, TransactionNotFound>> {
+    return this.sync(await this.transactions.findByIdempotencyKey(key), key);
+  }
+
+  private async sync(
+    transaction: Transaction | null,
+    id: string,
+  ): Promise<Result<Transaction, TransactionNotFound>> {
     if (!transaction) return err(transactionNotFound(id));
     if (transaction.status !== 'PENDING') return ok(transaction);
     return ok(await this.synchronize(transaction));

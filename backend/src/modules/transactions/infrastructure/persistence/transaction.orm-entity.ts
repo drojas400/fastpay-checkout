@@ -15,6 +15,9 @@ export class TransactionOrmEntity {
   @Column({ type: 'varchar', length: 64, unique: true })
   reference!: string;
 
+  @Column({ name: 'idempotency_key', type: 'uuid', unique: true })
+  idempotencyKey!: string;
+
   @Column({ name: 'product_id', type: 'uuid' })
   productId!: string;
 

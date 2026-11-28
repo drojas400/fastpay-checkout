@@ -27,7 +27,13 @@
     "PAYMENT_GATEWAY_UNAVAILABLE": "The payment service is unavailable. Please try again in a few minutes.",
     "CARD_REJECTED": "The gateway rejected the card details. Check them and try again.",
     "CARD_ENCRYPTION_FAILED": "We couldn't secure your card in this browser. Please try another browser.",
-    "CARD_INVALID": "Check the card details."
+    "CARD_INVALID": "Check the card details.",
+    "OUT_OF_STOCK": "There are no longer enough units of this product.",
+    "INVALID_QUANTITY": "The selected quantity is not valid.",
+    "VALIDATION_ERROR": "Please check the details you entered.",
+    "CONTRACTS_CHANGED": "The gateway terms changed. Please read and accept them again.",
+    "TRANSACTION_NOT_FOUND": "We couldn't find your order.",
+    "PAYMENT_NOT_RECEIVED": "Your previous payment wasn't processed and nothing was charged. Please enter your card again."
   },
   "checkout": {
     "title": "Pay with credit card",
@@ -116,5 +122,29 @@
     "pay": "Pay {{amount}}",
     "processing": "Processing payment…",
     "edit": "Edit details"
+  },
+  "result": {
+    "title": {
+      "APPROVED": "Payment approved!",
+      "DECLINED": "Payment declined",
+      "VOIDED": "Payment voided",
+      "ERROR": "We couldn't complete the payment",
+      "PENDING": "Processing your payment…"
+    },
+    "message": {
+      "APPROVED": "Your order is confirmed and has been assigned for delivery.",
+      "DECLINED": "Your bank declined the payment. Nothing was charged; you can try another card.",
+      "VOIDED": "The payment was voided. Nothing was charged.",
+      "ERROR": "Something went wrong with the payment method. Nothing was charged.",
+      "PENDING": "We're confirming the payment with the gateway. Please don't close this page."
+    },
+    "stillPending": "The payment is still being processed. You can come back later: your order is saved.",
+    "reference": "Reference",
+    "product": "Product",
+    "detail": "Details",
+    "backToStore": "Back to the store",
+    "redirecting_one": "Returning to the store in {{count}} second…",
+    "redirecting_other": "Returning to the store in {{count}} seconds…",
+    "notFound": "We couldn't find your order."
   }
 }

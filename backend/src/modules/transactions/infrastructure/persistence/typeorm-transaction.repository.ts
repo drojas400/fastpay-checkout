@@ -15,6 +15,21 @@ import { toDomainTransaction } from './transaction.mapper';
 import { TransactionOrmEntity } from './transaction.orm-entity';
 
 const MAX_MESSAGE_LENGTH = 255;
+const UNIQUE_VIOLATION = '23505';
+const IDEMPOTENCY_CONSTRAINT = 'UQ_transactions_idempotency_key';
+
+const isIdempotencyConflict = (error: unknown) => {
+  const driverError = error as {
+    code?: string;
+    constraint?: string;
+    driverError?: { code?: string; constraint?: string };
+  };
+  const details = driverError.driverError ?? driverError;
+  return (
+    details.code === UNIQUE_VIOLATION &&
+    details.constraint === IDEMPOTENCY_CONSTRAINT
+  );
+};
 const truncate = (message: string | null) =>
   message ? message.slice(0, MAX_MESSAGE_LENGTH) : null;
 
@@ -27,7 +42,22 @@ const truncate = (message: string | null) =>
 export class TypeOrmTransactionRepository implements TransactionRepository {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
-  createPending(
+  async createPending(
+    input: NewTransaction,
+  ): Promise<Result<Transaction, OutOfStock>> {
+    try {
+      return await this.insertPending(input);
+    } catch (error) {
+      // Two identical requests raced: the loser's whole DB transaction (stock
+      // reservation included) was rolled back. Return the winner's transaction.
+      if (!isIdempotencyConflict(error)) throw error;
+      const existing = await this.findByIdempotencyKey(input.idempotencyKey);
+      if (!existing) throw error;
+      return ok(existing);
+    }
+  }
+
+  private insertPending(
     input: NewTransaction,
   ): Promise<Result<Transaction, OutOfStock>> {
     return this.dataSource.transaction(async (manager) => {
@@ -68,6 +98,7 @@ export class TypeOrmTransactionRepository implements TransactionRepository {
       // 3. Transaction and delivery, both PENDING.
       const transaction = await manager.save(
         manager.create(TransactionOrmEntity, {
+          idempotencyKey: input.idempotencyKey,
           reference: input.reference,
           productId: input.productId,
           customerId: customer.id,
@@ -171,6 +202,13 @@ export class TypeOrmTransactionRepository implements TransactionRepository {
       { where: { transactionId: id } },
     );
     return toDomainTransaction(row, delivery.id);
+  }
+
+  async findByIdempotencyKey(key: string): Promise<Transaction | null> {
+    const row = await this.dataSource.manager.findOne(TransactionOrmEntity, {
+      where: { idempotencyKey: key },
+    });
+    return row ? this.getOrFail(this.dataSource.manager, row.id) : null;
   }
 
   private async getOrFail(

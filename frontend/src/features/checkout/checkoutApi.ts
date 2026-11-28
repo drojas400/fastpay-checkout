@@ -1,7 +1,7 @@
 import { type ApiResult, request } from '../../shared/api/httpClient';
 import { parseExpiry, onlyDigits, type CardInput } from '../../shared/payment/card';
 import { encryptCardAsJwe } from '../../shared/payment/cardEncryption';
-import type { CheckoutConfig, TokenizedCard } from './types';
+import type { CheckoutConfig, CreateTransactionBody, TokenizedCard, Transaction } from './types';
 
 interface TokenizationResponse {
   data?: { id?: string; brand?: string; last_four?: string };
@@ -10,6 +10,19 @@ interface TokenizationResponse {
 
 export const checkoutApi = {
   getConfig: () => request<CheckoutConfig>('/checkout/config'),
+
+  /** The Idempotency-Key makes retries safe: the backend never charges twice for the same key. */
+  createTransaction: (body: CreateTransactionBody, idempotencyKey: string) =>
+    request<Transaction>('/transactions', {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: { 'Idempotency-Key': idempotencyKey },
+    }),
+
+  findTransactionByKey: (idempotencyKey: string) =>
+    request<Transaction>(`/transactions?idempotencyKey=${encodeURIComponent(idempotencyKey)}`),
+
+  getTransaction: (id: string) => request<Transaction>(`/transactions/${encodeURIComponent(id)}`),
 
   /**
    * Tokenizes the card directly with the payment provider: the card is

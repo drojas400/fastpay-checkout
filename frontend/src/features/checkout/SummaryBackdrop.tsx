@@ -25,7 +25,7 @@ export function SummaryBackdrop({ product, config, card, paying = false, onPay }
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const language = useAppSelector((state) => state.ui.language);
-  const { quantity, delivery } = useAppSelector((state) => state.checkout);
+  const { quantity, delivery, payErrorCode } = useAppSelector((state) => state.checkout);
   const amounts = priceBreakdown(product, quantity, config.fees);
   const money = (cents: number) => formatMoney(cents, language, config.fees.currency);
   const brand = card.brand === 'VISA' || card.brand === 'MASTERCARD' ? card.brand : null;
@@ -78,6 +78,12 @@ export function SummaryBackdrop({ product, config, card, paying = false, onPay }
             </span>
           </p>
         </div>
+
+        {payErrorCode && (
+          <p role="alert" className={styles.alert}>
+            {t([`errors.${payErrorCode}`, 'errors.generic'])}
+          </p>
+        )}
 
         <button type="button" className={styles.pay} onClick={onPay} disabled={paying}>
           {paying ? t('summary.processing') : t('summary.pay', { amount: money(amounts.totalInCents) })}

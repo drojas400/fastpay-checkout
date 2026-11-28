@@ -34,12 +34,21 @@ describe('store', () => {
     expect(hydrate({ checkout: { step: 'summary', productId: 'p1' } }).checkout?.step).toBe('details');
   });
 
+  it('resumes on the result screen when a payment was interrupted mid-request', () => {
+    const state = hydrate({ checkout: { step: 'summary', productId: 'p1', paymentKey: 'key-1' } });
+    expect(state.checkout).toMatchObject({ step: 'result', paymentKey: 'key-1', transactionId: null });
+    expect(hydrate({ checkout: { step: 'result', transactionId: 'tx-1' } }).checkout).toMatchObject({
+      step: 'result',
+      transactionId: 'tx-1',
+    });
+  });
+
   it('persists the checkout progress but never card data or config', () => {
     const store = setupStore();
     store.dispatch(checkoutStarted('p1'));
     expect(selectPersistedState(store.getState())).toEqual({
       ui: { language: 'es' },
-      checkout: { step: 'details', productId: 'p1', quantity: 1, delivery: expect.any(Object) },
+      checkout: { step: 'details', productId: 'p1', quantity: 1, delivery: expect.any(Object), transactionId: null, paymentKey: null },
     });
   });
 

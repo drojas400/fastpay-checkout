@@ -39,6 +39,7 @@ export const AWAITING_CONFIRMATION =
   'Awaiting confirmation from the payment gateway';
 
 export interface CreateTransactionCommand {
+  idempotencyKey: string;
   productId: string;
   quantity: number;
   customer: { fullName: string; email: string; phone: string };
@@ -74,6 +75,13 @@ export class CreateTransactionUseCase {
   async execute(
     command: CreateTransactionCommand,
   ): Promise<Result<Transaction, CreateTransactionError>> {
+    // Retried request (e.g. the page was reloaded while paying): return the
+    // existing transaction instead of reserving stock or charging again.
+    const existing = await this.transactions.findByIdempotencyKey(
+      command.idempotencyKey,
+    );
+    if (existing) return ok(existing);
+
     const validQuantity = this.validateQuantity(command.quantity);
     const product = await bindAsync(validQuantity, () =>
       this.loadProduct(command.productId),
@@ -115,6 +123,7 @@ export class CreateTransactionUseCase {
 
   private createPending(product: Product, command: CreateTransactionCommand) {
     return this.transactions.createPending({
+      idempotencyKey: command.idempotencyKey,
       reference: generateReference(),
       productId: product.id,
       quantity: command.quantity,

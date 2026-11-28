@@ -34,6 +34,8 @@ const transaction: Transaction = {
   finalizedAt: new Date('2026-11-28T18:00:05.000Z'),
 };
 
+const KEY = '1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed';
+
 const body = {
   productId: '8f1c2d3e-4a5b-4c6d-8e7f-0a1b2c3d4e01',
   quantity: 1,
@@ -65,8 +67,12 @@ describe('TransactionsController', () => {
 
   it('creates a transaction passing the client ip', async () => {
     create.mockResolvedValue(ok(transaction));
-    const response = await controller.create(body, '190.1.2.3');
-    expect(create).toHaveBeenCalledWith({ ...body, ip: '190.1.2.3' });
+    const response = await controller.create(body, KEY, '190.1.2.3');
+    expect(create).toHaveBeenCalledWith({
+      ...body,
+      idempotencyKey: KEY,
+      ip: '190.1.2.3',
+    });
     expect(response).toMatchObject({
       id: 't1',
       status: 'APPROVED',
@@ -78,17 +84,46 @@ describe('TransactionsController', () => {
 
   it('maps business errors to HTTP codes', async () => {
     create.mockResolvedValueOnce(err(outOfStock(0)));
-    await expect(controller.create(body, '')).rejects.toMatchObject({
+    await expect(controller.create(body, KEY, '')).rejects.toMatchObject({
       status: 409,
       response: { code: 'OUT_OF_STOCK' },
     });
     create.mockResolvedValueOnce(err(productNotFound('p9')));
-    await expect(controller.create(body, '')).rejects.toMatchObject({
+    await expect(controller.create(body, KEY, '')).rejects.toMatchObject({
       status: 404,
     });
     expect(create).toHaveBeenLastCalledWith(
       expect.objectContaining({ ip: null }),
     );
+  });
+
+  it.each([undefined, 'not-a-uuid'])(
+    'requires a UUID Idempotency-Key (%p)',
+    async (key) => {
+      create.mockClear();
+      await expect(controller.create(body, key, '')).rejects.toMatchObject({
+        status: 400,
+        response: { code: 'INVALID_IDEMPOTENCY_KEY' },
+      });
+      expect(create).not.toHaveBeenCalled();
+    },
+  );
+
+  it('recovers a transaction by idempotency key', async () => {
+    const byKey = jest
+      .fn()
+      .mockResolvedValueOnce(ok(transaction))
+      .mockResolvedValueOnce(err(transactionNotFound(KEY)));
+    const withLookup = new TransactionsController(
+      { execute: create } as unknown as CreateTransactionUseCase,
+      { executeByIdempotencyKey: byKey } as unknown as GetTransactionUseCase,
+    );
+    await expect(withLookup.findByIdempotencyKey(KEY)).resolves.toMatchObject({
+      id: 't1',
+    });
+    await expect(withLookup.findByIdempotencyKey(KEY)).rejects.toMatchObject({
+      status: 404,
+    });
   });
 
   it('returns a transaction or 404', async () => {

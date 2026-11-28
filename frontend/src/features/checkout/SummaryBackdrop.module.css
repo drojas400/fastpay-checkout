@@ -159,3 +159,12 @@
   opacity: 0.6;
   cursor: progress;
 }
+
+.alert {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: 10px;
+  background: #fef3f2;
+  color: var(--color-danger);
+  font-size: 0.9rem;
+}

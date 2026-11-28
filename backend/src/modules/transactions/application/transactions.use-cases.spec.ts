@@ -68,6 +68,7 @@ const pending: Transaction = {
 };
 
 const command: CreateTransactionCommand = {
+  idempotencyKey: 'key-1',
   productId: 'p1',
   quantity: 2,
   customer: {
@@ -118,6 +119,7 @@ function setup(overrides: { product?: Product | null } = {}) {
         }),
     ),
     findById: jest.fn().mockResolvedValue(pending),
+    findByIdempotencyKey: jest.fn().mockResolvedValue(null),
   } satisfies TransactionRepository;
   const gateway = {
     getAcceptanceTokens: jest.fn(),
@@ -193,6 +195,21 @@ describe('CreateTransactionUseCase', () => {
     expect(result).toEqual(ok(expect.objectContaining({ status: 'DECLINED' })));
   });
 
+  it('returns the existing transaction for a repeated idempotency key without charging again', async () => {
+    const { transactions, gateway, products, create } = setup();
+    transactions.findByIdempotencyKey.mockResolvedValue({
+      ...pending,
+      status: 'APPROVED',
+    });
+    await expect(create.execute(command)).resolves.toEqual(
+      ok(expect.objectContaining({ status: 'APPROVED' })),
+    );
+    expect(transactions.findByIdempotencyKey).toHaveBeenCalledWith('key-1');
+    expect(products.findById).not.toHaveBeenCalled();
+    expect(transactions.createPending).not.toHaveBeenCalled();
+    expect(gateway.chargeCard).not.toHaveBeenCalled();
+  });
+
   it('marks ERROR and releases stock when the gateway rejects the request', async () => {
     const { transactions, gateway, create } = setup();
     gateway.chargeCard.mockResolvedValue(
@@ -257,6 +274,21 @@ describe('GetTransactionUseCase', () => {
       get: new GetTransactionUseCase(ctx.transactions, ctx.gateway, () => now),
     };
   };
+
+  it('finds (and synchronizes) a transaction by idempotency key', async () => {
+    const { transactions, get } = build();
+    transactions.findByIdempotencyKey.mockResolvedValueOnce({
+      ...pending,
+      status: 'APPROVED',
+    });
+    await expect(get.executeByIdempotencyKey('key-1')).resolves.toEqual(
+      ok(expect.objectContaining({ status: 'APPROVED' })),
+    );
+    transactions.findByIdempotencyKey.mockResolvedValueOnce(null);
+    await expect(get.executeByIdempotencyKey('key-9')).resolves.toEqual(
+      err(transactionNotFound('key-9')),
+    );
+  });
 
   it('returns TRANSACTION_NOT_FOUND for unknown ids', async () => {
     const { transactions, get } = build();

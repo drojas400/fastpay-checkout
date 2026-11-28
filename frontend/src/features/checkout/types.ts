@@ -30,3 +30,30 @@ export interface TokenizedCard {
 }
 
 export type CheckoutStep = 'product' | 'details' | 'summary' | 'result';
+
+export type TransactionStatus = 'PENDING' | 'APPROVED' | 'DECLINED' | 'VOIDED' | 'ERROR';
+
+export interface Transaction {
+  id: string;
+  reference: string;
+  status: TransactionStatus;
+  statusMessage: string | null;
+  productId: string;
+  customerId: string;
+  deliveryId: string;
+  quantity: number;
+  unitPriceInCents: number;
+  amounts: { productInCents: number; baseFeeInCents: number; deliveryFeeInCents: number; totalInCents: number };
+  currency: string;
+  providerTransactionId: string | null;
+  createdAt: string;
+  finalizedAt: string | null;
+}
+
+export interface CreateTransactionBody {
+  productId: string;
+  quantity: number;
+  customer: { fullName: string; email: string; phone: string };
+  delivery: { address: string; city: string; region: string };
+  payment: { cardToken: string; installments: number; acceptanceToken: string; personalDataToken: string };
+}

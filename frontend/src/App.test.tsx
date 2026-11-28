@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import App from './App';
 import { checkoutApi } from './features/checkout/checkoutApi';
 import { initialCheckoutState } from './features/checkout/checkoutSlice';
-import { config, tokenizedCard } from './features/checkout/testData';
+import { config, delivery, tokenizedCard, transaction } from './features/checkout/testData';
 import { productsApi } from './features/products/productsApi';
 import { drill } from './features/products/testData';
 import { renderWithProviders } from './test/renderWithProviders';
@@ -50,6 +50,32 @@ describe('App', () => {
       },
     });
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'Resumen del pago' })).toBeInTheDocument());
-    await userEvent.click(screen.getByRole('button', { name: /^Pagar \$/ }));
+  });
+
+  it('pays from the summary and shows the result screen instead of the catalog', async () => {
+    jest.spyOn(checkoutApi, 'createTransaction').mockResolvedValue({ ok: true, data: { ...transaction, status: 'APPROVED' } });
+    jest.spyOn(checkoutApi, 'getTransaction').mockResolvedValue({ ok: true, data: { ...transaction, status: 'APPROVED' } });
+    const { store } = renderWithProviders(<App />, {
+      preloadedState: {
+        checkout: {
+          ...initialCheckoutState,
+          step: 'summary',
+          productId: drill.id,
+          delivery,
+          card: tokenizedCard,
+          acceptedContracts: {
+            termsUrl: config.acceptance.endUserPolicy.url,
+            personalDataUrl: config.acceptance.personalDataAuthorization.url,
+          },
+          config,
+          configStatus: 'succeeded',
+          configFetchedAt: Date.now(),
+        },
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: /^Pagar \$/ }));
+    expect(await screen.findByRole('heading', { name: '¡Pago aprobado!' })).toBeInTheDocument();
+    expect(store.getState().checkout.transactionId).toBe('tx-1');
+    expect(screen.queryByRole('heading', { name: 'Herramientas' })).not.toBeInTheDocument();
   });
 });

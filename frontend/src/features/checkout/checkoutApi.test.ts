@@ -16,6 +16,21 @@ describe('checkoutApi', () => {
     expect(request).toHaveBeenCalledWith('/checkout/config');
   });
 
+  it('creates transactions with an Idempotency-Key and finds them by key', async () => {
+    jest.mocked(request).mockResolvedValue({ ok: true, data: {} });
+    const body = { productId: 'p1' } as never;
+    await checkoutApi.createTransaction(body, 'key-1');
+    expect(request).toHaveBeenCalledWith('/transactions', {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: { 'Idempotency-Key': 'key-1' },
+    });
+    await checkoutApi.findTransactionByKey('key 1');
+    expect(request).toHaveBeenCalledWith('/transactions?idempotencyKey=key%201');
+    await checkoutApi.getTransaction('tx/1');
+    expect(request).toHaveBeenCalledWith('/transactions/tx%2F1');
+  });
+
   it('encrypts the card and tokenizes it with the provider', async () => {
     jest.mocked(request).mockResolvedValue({
       ok: true,
