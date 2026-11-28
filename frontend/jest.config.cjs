@@ -1,6 +1,7 @@
 /** @type {import('jest').Config} */
 module.exports = {
   testEnvironment: 'jsdom',
+  globals: { __API_URL__: 'http://api.test/api/v1' },
   roots: ['<rootDir>/src'],
   setupFilesAfterEnv: ['<rootDir>/src/test/setupTests.ts'],
   transform: {
@@ -17,6 +18,7 @@ module.exports = {
     'src/**/*.{ts,tsx}',
     '!src/main.tsx',
     '!src/test/**',
+    '!src/**/testData.ts',
     '!src/**/*.d.ts',
   ],
   coverageThreshold: {

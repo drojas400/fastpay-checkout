@@ -1,14 +1,27 @@
 {
   "app": {
     "name": "FastPay",
-    "tagline": "Compra rápida y segura"
+    "tagline": "Herramientas a un clic"
   },
   "language": {
     "label": "Idioma",
     "es": "Español",
     "en": "English"
   },
-  "home": {
-    "comingSoon": "Nuestra tienda se está preparando."
+  "products": {
+    "title": "Herramientas",
+    "loading": "Cargando productos",
+    "stock_one": "{{count}} disponible",
+    "stock_other": "{{count}} disponibles",
+    "soldOut": "Agotado",
+    "payWithCard": "Pagar con tarjeta de crédito"
+  },
+  "actions": {
+    "retry": "Reintentar"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Intenta de nuevo.",
+    "NETWORK_ERROR": "No pudimos conectarnos con la tienda. Revisa tu conexión.",
+    "PRODUCT_NOT_FOUND": "El producto ya no está disponible."
   }
 }
