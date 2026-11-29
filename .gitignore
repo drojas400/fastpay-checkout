@@ -27,3 +27,4 @@ npm-debug.log*
 
 # Deployment state (AWS resource ids)
 deploy/aws/.state
+deploy/hetzner/out/
