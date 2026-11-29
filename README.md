@@ -5,7 +5,8 @@ payment provider **sandbox** (no real money). Bilingual UI (Spanish / English).
 
 | | URL |
 | --- | --- |
-| App (AWS CloudFront + S3) | _pending AWS account verification for CloudFront — see [Deployment](#deployment)_ |
+| App (Hetzner, HTTPS) | https://fastpay.drojas400.com |
+| App (AWS CloudFront + S3) | _pending AWS account verification for CloudFront — script ready, see [Deployment](#deployment)_ |
 | API (Hetzner, HTTPS) | https://fastpay-api.drojas400.com/api/v1 |
 | Swagger (OpenAPI) | https://fastpay-api.drojas400.com/api/docs |
 
@@ -27,9 +28,12 @@ using the official Colombian exchange rate (TRM). Charges are always in COP.
 ## Architecture
 
 ```
+Browser ──HTTPS──► fastpay.drojas400.com (Nginx) ─┬─ /        → React SPA (static files)
+                                                  └─ /api/*   → Nest.js API (Docker) ─► PostgreSQL (Docker, not exposed)
+
+AWS alternative (pending account verification):
 Browser ──HTTPS──► CloudFront ─┬─ /        → S3 (React SPA, private bucket)
-                               └─ /api/*   → fastpay-api.drojas400.com (Nginx, HTTPS)
-                                                └─ Nest.js API (Docker) ─► PostgreSQL (Docker, not exposed)
+                               └─ /api/*   → fastpay-api.drojas400.com (Nginx) → same API
 Browser ──HTTPS──► payment provider (card tokenization only, encrypted JWE)
 API     ──HTTPS──► payment provider (charge + status, private key, integrity signature)
 ```
@@ -40,7 +44,7 @@ API     ──HTTPS──► payment provider (charge + status, private key, int
 | Backend | Nest.js 11, TypeScript, **Hexagonal Architecture (Ports & Adapters)**, **Railway Oriented Programming** |
 | Database | PostgreSQL 17, TypeORM with versioned migrations (no `synchronize`) |
 | Tests | Jest in both projects |
-| Infrastructure | AWS S3 + CloudFront (frontend), Docker + Nginx + Let's Encrypt on Hetzner Cloud (API + DB) |
+| Infrastructure | Docker + Nginx + Let's Encrypt on Hetzner Cloud (app, API, DB); AWS S3 + CloudFront script for the frontend |
 
 ### Hexagonal architecture
 
@@ -190,12 +194,13 @@ shape `{ statusCode, code, message }`; the frontend translates `code`.
 - Prices and totals are always computed by the backend; unknown fields (e.g. a
   client-side price) are rejected (`whitelist` + `forbidNonWhitelisted`).
 - HTTPS everywhere. Headers: HSTS, Content-Security-Policy, `X-Frame-Options`,
-  `X-Content-Type-Options`, `Referrer-Policy` (Helmet on the API, a CloudFront
-  response headers policy on the app, plus `Permissions-Policy`).
+  `X-Content-Type-Options`, `Referrer-Policy` (Helmet on the API, an Nginx
+  snippet on the app — a CloudFront response headers policy on AWS — plus
+  `Permissions-Policy`).
 - Rate limiting (60 req/min per IP, 10 payments/min per IP), real client IP
-  behind CloudFront + Nginx (`TRUST_PROXY_HOPS`).
+  behind the reverse proxy (`TRUST_PROXY_HOPS`; Nginx overwrites `X-Forwarded-For`).
 - PostgreSQL is not published outside Docker; the API listens on `127.0.0.1` only.
-- Private S3 bucket readable only by the CloudFront distribution (Origin Access Control).
+- On AWS: private S3 bucket readable only by the CloudFront distribution (Origin Access Control).
 - Personal data is masked in `GET /customers/:id`.
 - `npm audit --omit=dev`: **0 vulnerabilities** in both projects (remaining
   moderate advisories are in test-only tooling: `glob` / `minimatch` via Jest).
@@ -250,7 +255,13 @@ Sandbox test cards: `4242 4242 4242 4242` (approved), `4111 1111 1111 1111`
 - **API + database** (`deploy/docker-compose.prod.yml`, `deploy/nginx/`): Docker
   on a Hetzner Cloud server, Nginx reverse proxy with a Let's Encrypt certificate.
   Migrations run automatically when the API starts.
-- **Frontend** (`deploy/aws/frontend.sh`): `setup` creates the private S3 bucket,
+- **Frontend on Hetzner** (`deploy/hetzner/frontend.sh`, `deploy/nginx/fastpay-app.conf`):
+  builds the SPA, generates the security headers snippet (CSP allows only this
+  origin and the provider's tokenization host) and uploads it; Nginx serves the
+  SPA and proxies `/api/` to the API on the same origin (no CORS). Hashed assets
+  are cached 1 year, `index.html` is never cached.
+- **Frontend on AWS** (`deploy/aws/frontend.sh`, pending CloudFront account
+  verification): `setup` creates the private S3 bucket,
   the Origin Access Control, the security headers policy and the CloudFront
   distribution (`/api/*` routed to the API); `deploy` builds, uploads (hashed
   assets cached 1 year, `index.html` never cached) and invalidates the cache.
